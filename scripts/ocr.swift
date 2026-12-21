@@ -30,6 +30,7 @@ request.recognitionLevel = phrase == nil ? .accurate : .fast
 request.usesLanguageCorrection = phrase == nil
 request.usesCPUOnly = phrase != nil
 
+// `.fast` misreads menu-sized text at 1x; doubling the pixels fixes most of it.
 let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
 do {
     try handler.perform([request])
