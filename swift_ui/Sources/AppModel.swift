@@ -56,6 +56,7 @@ final class AppModel {
 
     // Assistant
     var phase: AssistantPhase = .idle
+    var desk: DeskTask?
     var inputText = ""
     var transcript = ""
     var preview: [EngineStep] = []
