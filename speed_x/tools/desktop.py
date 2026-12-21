@@ -116,7 +116,8 @@ class DesktopTool(BaseTool):
             deskdive.act({"move": {"target": target}})
             return ToolResult(True, f"Pointing at “{query}”.")
         click = {"target": target, "button": p.get("button", "left"), "count": p.get("count", 1)}
-        return self._done(deskdive.act({"click": click}), f"Clicked “{query}”.")
+        deskdive.act({"click": click})
+        return ToolResult(True, f"Clicked “{query}”.")
 
 
 registry.register(DesktopTool())
