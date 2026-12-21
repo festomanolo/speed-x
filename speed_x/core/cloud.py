@@ -128,7 +128,7 @@ class CloudLLM:
         last_push = 0.0
         try:
             with client.beta.messages.stream(
-                model=self.model,
+                **self.request_options(self.model),
                 max_tokens=4000,
                 system=system,
                 messages=messages,
