@@ -56,8 +56,8 @@ def _desktop(t: str) -> Optional[List[IntentDecision]]:
         words = [w for w in re.split(r"[\s+-]+", m[1].lower()) if w not in ("and", "arrow")]
         # Only real key names, so "press play" stays a music command.
         mods = {"cmd", "ctrl", "alt", "shift"}
-        if words and all(w in KEYS for w in words[:-1]) and (words[-1] in KEYS or len(words[-1]) == 1):
-            chord = [KEYS.get(w, w) for w in words]
+        if words and all(w in KEYS_BY_NAME for w in words[:-1]) and (words[-1] in KEYS_BY_NAME or len(words[-1]) == 1):
+            chord = [KEYS_BY_NAME.get(w, w) for w in words]
             if all(k in mods for k in chord[:-1]) and chord[-1] not in mods:
                 return [IntentDecision("desktop", "key", {"chord": chord}, 0.97, needs_ok(chord), "meta", t)]
     m = re.fullmatch(r"scroll\s+(up|down)(\s+(?:a lot|more))?", said, re.I)
