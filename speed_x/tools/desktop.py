@@ -6,6 +6,8 @@ import subprocess
 import tempfile
 from typing import Any, Dict, List, Optional
 
+from ..core import events
+from ..core.context import context_engine
 from ..core.deskdive import DeskDiveError, deskdive
 from .base import BaseTool, ToolResult, registry
 from .screen import BIN_OCR
