@@ -167,7 +167,10 @@ class DeskAgent:
         self._check()  # Stop pressed while waiting must not let the next action through
 
     def _screen(self) -> Tuple[List[Dict[str, Any]], Tuple[int, int]]:
-        jpeg, size = deskdive.observe(SCREEN)
+        try:
+            jpeg, size = deskdive.observe(SCREEN)
+        except DeskDiveStopped as error:
+            raise Halt(str(error)) from error
         self._rest = pointer()
         image = {
             "type": "image",
