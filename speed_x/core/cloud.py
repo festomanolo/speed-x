@@ -1,6 +1,7 @@
 """Optional cloud brain (Claude) for fast, accurate answers when you're online.
 
-Off unless an Anthropic API key is configured, either as ANTHROPIC_API_KEY or in
+Off unless an Anthropic or OpenRouter (sk-or-…) key is configured, either as
+ANTHROPIC_API_KEY or in
 ~/.config/speed_x/anthropic_api_key (the file works for the menu-bar app, which
 doesn't inherit your shell environment). Set SPEEDX_CLOUD=0 to force local-only.
 
@@ -9,6 +10,7 @@ decided locally by the rule engine and never leave the Mac.
 """
 
 import os
+import re
 import time
 from collections import deque
 from typing import Any, Deque, Dict, List, Optional
@@ -30,6 +32,9 @@ def _api_key() -> Optional[str]:
     return key or None
 
 
+OPENROUTER_URL = "https://openrouter.ai/api"  # the SDK appends /v1/messages
+
+
 class CloudLLM:
     kind = "cloud"
 
@@ -49,9 +54,22 @@ class CloudLLM:
             import anthropic
 
             # Voice UX: fail over to the local model quickly rather than hang.
-            self._client = anthropic.Anthropic(api_key=key, timeout=25.0, max_retries=1)
+            auth = {"api_key": key}
+            if key.startswith("sk-or-"):
+                auth = {"auth_token": key, "base_url": OPENROUTER_URL}
+            self._client = anthropic.Anthropic(timeout=25.0, max_retries=1, **auth)
             self._key = key
         return self._client
+
+    def request_options(self, model: str) -> Dict[str, Any]:
+        """The model arguments for whichever service the current key belongs to."""
+        if (self._key or "").startswith("sk-or-"):
+            # OpenRouter writes claude-opus-5-5 as anthropic/claude-opus-5.5, and has no
+            # "default" fallback.
+            if "/" not in model:
+                model = "anthropic/" + re.sub(r"-(\d+)-(\d+)$", r"-\1.\2", model)
+            return {"model": model}
+        return {"model": model, "betas": [FALLBACK_BETA], "fallbacks": "default"}
 
     def available(self) -> bool:
         if self._get_client() is None:
@@ -81,13 +99,11 @@ class CloudLLM:
         started = time.perf_counter()
         try:
             response = client.beta.messages.create(
-                model=self.model,
+                **self.request_options(self.model),
                 max_tokens=2000,
                 system=SYSTEM_PROMPT + "\n\nReply with the action lines only, no explanation.",
                 messages=list(self.history) + [{"role": "user", "content": user + " ->"}],
                 output_config={"effort": "low"},  # short planning task: favour latency
-                betas=[FALLBACK_BETA],
-                fallbacks="default",
             )
         except (anthropic.APIStatusError, anthropic.APIConnectionError) as e:
             self._call_failed(e)
@@ -112,13 +128,11 @@ class CloudLLM:
         last_push = 0.0
         try:
             with client.beta.messages.stream(
-                model=self.model,
+                **self.request_options(self.model),
                 max_tokens=4000,
                 system=system,
                 messages=messages,
                 output_config={"effort": "low"},
-                betas=[FALLBACK_BETA],
-                fallbacks="default",
             ) as stream:
                 for delta in stream.text_stream:
                     text += delta

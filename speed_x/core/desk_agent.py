@@ -1,7 +1,7 @@
 """Whole tasks on screen: Claude plans one step at a time, DeskDive sees and acts.
 
 Progress, confirmation and Stop all live in the Speed-X panel. Screenshots are sent to the
-Claude API while a task runs, and only then.
+Claude API (or OpenRouter) while a task runs, and only then.
 """
 
 import base64
@@ -13,7 +13,7 @@ import threading
 from typing import Any, Dict, List, Optional, Tuple
 
 from . import events
-from .cloud import FALLBACK_BETA, cloud_llm
+from .cloud import cloud_llm
 from .context import context_engine
 from .deskdive import DeskDiveError, DeskDiveStopped, deskdive
 from .osa import escape, run_applescript
@@ -195,7 +195,7 @@ class DeskAgent:
         for _ in range(MAX_STEPS):
             self._check()
             response = client.beta.messages.create(
-                model=MODEL,
+                **cloud_llm.request_options(MODEL),
                 max_tokens=8000,
                 system=SYSTEM,
                 tools=TOOLS,
@@ -203,8 +203,6 @@ class DeskAgent:
                 messages=messages,
                 output_config={"effort": "low"},
                 cache_control={"type": "ephemeral"},
-                betas=[FALLBACK_BETA],
-                fallbacks="default",
             )
             self._check()
             if response.stop_reason == "refusal":
