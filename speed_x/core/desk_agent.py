@@ -13,7 +13,7 @@ import threading
 from typing import Any, Dict, List, Optional, Tuple
 
 from . import events
-from .cloud import FALLBACK_BETA, cloud_llm
+from .cloud import cloud_llm
 from .context import context_engine
 from .deskdive import DeskDiveError, DeskDiveStopped, deskdive
 from .osa import escape, run_applescript
