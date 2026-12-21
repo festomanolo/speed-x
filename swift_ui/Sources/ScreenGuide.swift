@@ -38,6 +38,17 @@ final class ScreenGuide {
         }
     }
 
+    /// Ring the spot the desktop engine is about to click. `x`/`y` are 0...1 across all displays.
+    func point(x: Double, y: Double, label: String) {
+        var ids = [CGDirectDisplayID](repeating: 0, count: 16)
+        var count: UInt32 = 0
+        CGGetActiveDisplayList(16, &ids, &count)
+        let desktop = ids.prefix(Int(count)).map { CGDisplayBounds($0) }.reduce(CGRect.null) { $0.union($1) }
+        guard !desktop.isNull else { return }
+        let centre = CGPoint(x: desktop.minX + x * desktop.width, y: desktop.minY + y * desktop.height)
+        present(frame: CGRect(x: centre.x - 22, y: centre.y - 14, width: 44, height: 28), label: label)
+    }
+
     private func present(frame: CGRect, label: String) {
         dismiss?.cancel()
         ring?.orderOut(nil)
