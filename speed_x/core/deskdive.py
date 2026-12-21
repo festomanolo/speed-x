@@ -44,7 +44,7 @@ class DeskDive:
         if not path:
             raise DeskDiveError("DeskDive isn't built yet. Run scripts/build_deskdive.sh.")
         self._proc = subprocess.Popen(
-            [path, "mcp"],
+            [path, "mcp", "--headless"],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
