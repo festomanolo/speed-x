@@ -72,7 +72,8 @@ class DesktopTool(BaseTool):
                 return ToolResult(True, f"Pressed {'+'.join(chord)}.")
             if action == "scroll":
                 move = {"target": {"point": {"x": 0.5, "y": 0.5}}, "delta": p["delta"]}
-                return self._done(deskdive.act({"scroll": move}), "Scrolled.")
+                deskdive.act({"scroll": move})
+                return ToolResult(True, "Scrolled.")
             return ToolResult(False, f"Unknown desktop action '{action}'.")
         except (DeskDiveError, OSError, subprocess.TimeoutExpired) as error:
             return ToolResult(False, str(error))
