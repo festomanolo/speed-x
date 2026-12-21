@@ -25,6 +25,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         HotKeyManager.shared.registerHotKeys()
         NotificationCenter.default.addObserver(self, selector: #selector(hotKey(_:)), name: HotKeyManager.notification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(deskChanged), name: .speedXDeskChanged, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(releaseKeyboard), name: .speedXReleaseKeyboard, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(placeWindow), name: NSApplication.didChangeScreenParametersNotification, object: nil)
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(appActivated(_:)), name: NSWorkspace.didActivateApplicationNotification, object: nil)
         model.lastExternalApp = NSWorkspace.shared.frontmostApplication?.localizedName
