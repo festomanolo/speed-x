@@ -23,6 +23,15 @@ RISKY = re.compile(
 # Screen lines that are really the user's own command echoed in a transcript or terminal.
 ECHO = re.compile(r"\b(click|tap|bofya|bonyeza)\b", re.IGNORECASE)
 
+MODIFIERS = {"cmd": "command down", "shift": "shift down", "alt": "option down", "ctrl": "control down"}
+# DeskDive holds these keys for a review on its HUD, which is off. Speed-X confirms them
+# on its own card instead and sends them through System Events.
+KEY_CODES = {"Enter": 36, "Return": 36, "Delete": 117, "BackSpace": 51}
+
+
+def needs_ok(chord: List[str]) -> bool:
+    return chord[-1] in KEY_CODES or ("cmd" in chord or "ctrl" in chord) and chord[-1] in ("w", "q")
+
 
 def find_on_screen(jpeg: bytes, phrase: str) -> List[Dict[str, Any]]:
     """Hits for `phrase`, lines that are exactly the phrase first, then reading order."""
