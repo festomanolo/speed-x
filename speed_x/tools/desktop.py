@@ -28,6 +28,13 @@ MODIFIERS = {"cmd": "command down", "shift": "shift down", "alt": "option down",
 # DeskDive holds these keys for a review on its HUD, which is off. Speed-X confirms them
 # on its own card instead and sends them through System Events.
 KEY_CODES = {"Enter": 36, "Return": 36, "Delete": 117, "BackSpace": 51}
+KEYS_BY_NAME = {
+    "enter": "Enter", "return": "Return", "escape": "Escape", "esc": "Escape", "tab": "Tab",
+    "space": "space", "backspace": "BackSpace", "delete": "Delete", "up": "Up", "down": "Down",
+    "left": "Left", "right": "Right", "home": "Home", "end": "End",
+    "command": "cmd", "cmd": "cmd", "control": "ctrl", "ctrl": "ctrl", "option": "alt",
+    "alt": "alt", "shift": "shift",
+}
 
 
 def needs_ok(chord: List[str]) -> bool:
