@@ -133,8 +133,6 @@ class CloudLLM:
                 system=system,
                 messages=messages,
                 output_config={"effort": "low"},
-                betas=[FALLBACK_BETA],
-                fallbacks="default",
             ) as stream:
                 for delta in stream.text_stream:
                     text += delta
