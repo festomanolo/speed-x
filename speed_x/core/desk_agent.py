@@ -1,7 +1,7 @@
 """Whole tasks on screen: Claude plans one step at a time, DeskDive sees and acts.
 
 Progress, confirmation and Stop all live in the Speed-X panel. Screenshots are sent to the
-Claude API while a task runs, and only then.
+Claude API (or OpenRouter) while a task runs, and only then.
 """
 
 import base64
