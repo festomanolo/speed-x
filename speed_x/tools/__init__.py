@@ -3,6 +3,7 @@
 from .apps import AppTool
 from .base import BaseTool, ToolResult, registry
 from .clipboard import ClipboardTool
+from .desktop import DesktopTool
 from .files import FileTool
 from .mail import MailTool
 from .messaging import MessagingTool
