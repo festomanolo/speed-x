@@ -23,16 +23,7 @@ guard let image = NSImage(contentsOfFile: imagePath),
     exit(2)
 }
 
-let request = VNRecognizeTextRequest { (request, error) in
-    guard error == nil else {
-        fputs("OCR Error: \(String(describing: error))\n", stderr)
-        return
-    }
-    guard let observations = request.results as? [VNRecognizedTextObservation] else { return }
-    let lines = observations.compactMap { $0.topCandidates(1).first?.string }
-    print(lines.joined(separator: "\n"))
-}
-
+let request = VNRecognizeTextRequest()
 request.recognitionLevel = .accurate
 request.usesLanguageCorrection = true
 
