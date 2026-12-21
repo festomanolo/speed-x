@@ -60,6 +60,10 @@ class AgentTests(unittest.TestCase):
         real = module.DeskAgent._settle
 
         def settle(agent):
+            if agent._allowed:
+                agent.stop()
+            real(agent)
+
     def test_never_clicks_the_panel(self):
         desk, _ = self.run_task([click(900, 100), DONE], zone=[0.7, 0.0, 1.0, 1.0])
         desk.act.assert_not_called()
