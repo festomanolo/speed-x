@@ -104,8 +104,6 @@ class CloudLLM:
                 system=SYSTEM_PROMPT + "\n\nReply with the action lines only, no explanation.",
                 messages=list(self.history) + [{"role": "user", "content": user + " ->"}],
                 output_config={"effort": "low"},  # short planning task: favour latency
-                betas=[FALLBACK_BETA],
-                fallbacks="default",
             )
         except (anthropic.APIStatusError, anthropic.APIConnectionError) as e:
             self._call_failed(e)
