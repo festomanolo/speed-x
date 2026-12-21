@@ -1,0 +1,93 @@
+"""Mouse and keyboard control through DeskDive: click what you can read on screen."""
+
+import json
+import re
+import subprocess
+import tempfile
+from typing import Any, Dict, List, Optional
+
+from ..core.deskdive import DeskDiveError, deskdive
+from .base import BaseTool, ToolResult, registry
+from .screen import BIN_OCR
+
+# Words that make a click worth a "yes" first. DeskDive's own gate reads labels, and we
+# click by coordinates, so Speed-X has to ask.
+RISKY = re.compile(
+    r"\b(delete|remove|trash|erase|send|submit|buy|pay|purchase|checkout|publish|allow|"
+    r"approve|grant|revoke|confirm|discard|reset|format|uninstall|futa|tuma|lipa|nunua)\b",
+    re.IGNORECASE,
+)
+# Screen lines that are really the user's own command echoed in a transcript or terminal.
+ECHO = re.compile(r"\b(click|tap|bofya|bonyeza)\b", re.IGNORECASE)
+
+
+def find_on_screen(jpeg: bytes, phrase: str) -> List[Dict[str, Any]]:
+    """Hits for `phrase`, lines that are exactly the phrase first, then reading order."""
+    with tempfile.NamedTemporaryFile(suffix=".jpg") as shot:
+        shot.write(jpeg)
+        shot.flush()
+        res = subprocess.run(
+            [str(BIN_OCR), shot.name, "--find", phrase], capture_output=True, text=True, timeout=30
+        )
+    if res.returncode != 0:
+        raise DeskDiveError(res.stderr.strip() or "Screen text recognition failed.")
+    hits = [h for h in json.loads(res.stdout) if not ECHO.search(h["line"])]
+    exact = [h for h in hits if h["line"].strip(" .…:>").lower() == phrase.lower()]
+    return sorted(exact or hits, key=lambda h: (round(h["y"], 2), h["x"]))
+
+
+class DesktopTool(BaseTool):
+    name = "desktop"
+    description = "Click on-screen text, type, press keys and scroll."
+    supported_actions = ["click", "hover", "type", "key", "scroll"]
+
+    def execute(self, action: str, params: Optional[Dict[str, Any]] = None) -> ToolResult:
+        p = params or {}
+        try:
+            if action in ("click", "hover"):
+                return self._point(action, p)
+            if action == "type":
+                return self._done(deskdive.act({"text": p["text"]}), "Typed it.")
+            if action == "key":
+                chord = p["chord"]
+                return self._done(deskdive.act({"key": {"chord": chord}}), f"Pressed {'+'.join(chord)}.")
+            if action == "scroll":
+                move = {"target": {"point": {"x": 0.5, "y": 0.5}}, "delta": p["delta"]}
+                return self._done(deskdive.act({"scroll": move}), "Scrolled.")
+            return ToolResult(False, f"Unknown desktop action '{action}'.")
+        except (DeskDiveError, OSError, subprocess.TimeoutExpired) as error:
+            return ToolResult(False, str(error))
+
+    @staticmethod
+    def _done(status: str, message: str) -> ToolResult:
+        if status == "reviewing":
+            return ToolResult(True, "DeskDive is waiting for you to click Confirm on screen.")
+        return ToolResult(True, message)
+
+    def _point(self, action: str, p: Dict[str, Any]) -> ToolResult:
+        query = str(p.get("query", "")).strip()
+        if not query:
+            return ToolResult(False, "What should I click?")
+        if not BIN_OCR.exists():
+            return ToolResult(False, "The OCR helper is missing. Run scripts/build_deskdive.sh.")
+        hits = find_on_screen(deskdive.screenshot(), query)
+        if not hits:
+            return ToolResult(False, f"I can't see “{query}” on screen.")
+        nth = p.get("nth")
+        if len(hits) > 1 and not nth:
+            return ToolResult(
+                False, f"I see “{query}” {len(hits)} times. Say “click the second {query}”, for example."
+            )
+        if nth and abs(nth) > len(hits):
+            return ToolResult(False, f"I only see “{query}” {len(hits)} time(s).")
+        hit = hits[0 if not nth else nth - 1 if nth > 0 else nth]
+        if action == "click" and RISKY.search(hit["line"]) and not RISKY.search(query):
+            return ToolResult(False, f"That would hit “{hit['line']}”. Say the full label to click it.")
+        target = {"point": {"x": hit["x"], "y": hit["y"]}}
+        if action == "hover":
+            return self._done(deskdive.act({"move": {"target": target}}), f"Pointing at “{query}”.")
+        click = {"target": target, "button": p.get("button", "left"), "count": p.get("count", 1)}
+        return self._done(deskdive.act({"click": click}), f"Clicked “{query}”.")
+
+
+registry.register(DesktopTool())
