@@ -1,9 +1,9 @@
 """Warm client for the DeskDive desktop engine (https://github.com/lymvista/DeskDive).
 
-Speed-X keeps one `deskdive mcp` process alive and talks MCP (JSON-RPC, one object per
-line) to it for screen capture and mouse/keyboard input. DeskDive keeps its own safety
-rules: touching the mouse or keyboard stops it, and risky keys wait for an on-screen
-Confirm. Build the binary with scripts/build_deskdive.sh.
+Speed-X keeps one `deskdive mcp --headless` process alive and talks MCP (JSON-RPC, one
+object per line) to it for screen capture and mouse/keyboard input. DeskDive's own HUD and
+tray stay off: the Speed-X app shows what happens and asks for confirmation. Touching the
+mouse or keyboard still stops an action. Build the binary with scripts/build_deskdive.sh.
 """
 
 import atexit
@@ -44,7 +44,7 @@ class DeskDive:
         if not path:
             raise DeskDiveError("DeskDive isn't built yet. Run scripts/build_deskdive.sh.")
         self._proc = subprocess.Popen(
-            [path, "mcp"],
+            [path, "mcp", "--headless"],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
@@ -89,6 +89,12 @@ class DeskDive:
             self.close()
             raise DeskDiveError("DeskDive did not respond.") from error
         if "error" in reply:
+            state = (reply["error"].get("data") or {}).get("state")
+            if state in ("paused", "terminated"):
+                # Only DeskDive's own HUD can resume a session, so the next spoken
+                # command starts a fresh one.
+                self.close()
+                raise DeskDiveError("Stopped because you used the mouse or keyboard. Say it again.")
             raise DeskDiveError(reply["error"].get("message", "DeskDive refused the request."))
         return reply["result"]
 
@@ -113,7 +119,12 @@ class DeskDive:
         result = self.call("desktop_act", {"action": action})
         data = result.get("structuredContent") or {}
         status = data.get("status", "executed")
+        if status == "reviewing":
+            # Nothing can answer DeskDive's review without its HUD; drop the held action.
+            self.close()
+            raise DeskDiveError("DeskDive held that as risky, so nothing was done.")
         if result.get("isError"):
+            self.close()
             raise DeskDiveError(str(data.get("reason") or f"DeskDive {status}."))
         return status
 

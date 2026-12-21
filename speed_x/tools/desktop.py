@@ -6,7 +6,10 @@ import subprocess
 import tempfile
 from typing import Any, Dict, List, Optional
 
+from ..core import events
+from ..core.context import context_engine
 from ..core.deskdive import DeskDiveError, deskdive
+from ..core.osa import AppleScriptError, escape
 from .base import BaseTool, ToolResult, registry
 from .screen import BIN_OCR
 
@@ -19,6 +22,15 @@ RISKY = re.compile(
 )
 # Screen lines that are really the user's own command echoed in a transcript or terminal.
 ECHO = re.compile(r"\b(click|tap|bofya|bonyeza)\b", re.IGNORECASE)
+
+MODIFIERS = {"cmd": "command down", "shift": "shift down", "alt": "option down", "ctrl": "control down"}
+# DeskDive holds these keys for a review on its HUD, which is off. Speed-X confirms them
+# on its own card instead and sends them through System Events.
+KEY_CODES = {"Enter": 36, "Return": 36, "Delete": 117, "BackSpace": 51}
+
+
+def needs_ok(chord: List[str]) -> bool:
+    return chord[-1] in KEY_CODES or ("cmd" in chord or "ctrl" in chord) and chord[-1] in ("w", "q")
 
 
 def find_on_screen(jpeg: bytes, phrase: str) -> List[Dict[str, Any]]:
@@ -46,23 +58,38 @@ class DesktopTool(BaseTool):
         try:
             if action in ("click", "hover"):
                 return self._point(action, p)
+            if action in ("type", "key"):
+                self._focus_front_app()
             if action == "type":
-                return self._done(deskdive.act({"text": p["text"]}), "Typed it.")
+                deskdive.act({"text": p["text"]})
+                return ToolResult(True, "Typed it.")
             if action == "key":
                 chord = p["chord"]
-                return self._done(deskdive.act({"key": {"chord": chord}}), f"Pressed {'+'.join(chord)}.")
+                if needs_ok(chord):
+                    self._press_confirmed(chord)
+                else:
+                    deskdive.act({"key": {"chord": chord}})
+                return ToolResult(True, f"Pressed {'+'.join(chord)}.")
             if action == "scroll":
                 move = {"target": {"point": {"x": 0.5, "y": 0.5}}, "delta": p["delta"]}
-                return self._done(deskdive.act({"scroll": move}), "Scrolled.")
+                deskdive.act({"scroll": move})
+                return ToolResult(True, "Scrolled.")
             return ToolResult(False, f"Unknown desktop action '{action}'.")
-        except (DeskDiveError, OSError, subprocess.TimeoutExpired) as error:
+        except (DeskDiveError, AppleScriptError, OSError, subprocess.TimeoutExpired) as error:
             return ToolResult(False, str(error))
 
-    @staticmethod
-    def _done(status: str, message: str) -> ToolResult:
-        if status == "reviewing":
-            return ToolResult(True, "DeskDive is waiting for you to click Confirm on screen.")
-        return ToolResult(True, message)
+    def _focus_front_app(self):
+        """A typed command leaves Speed-X's text field focused; keys belong to the app behind."""
+        app = context_engine.front_app_hint
+        if app:
+            self._run_applescript(f'tell application "{escape(app)}" to activate')
+
+    def _press_confirmed(self, chord: List[str]):
+        key = chord[-1]
+        press = f"key code {KEY_CODES[key]}" if key in KEY_CODES else f'keystroke "{escape(key)}"'
+        held = ", ".join(MODIFIERS[k] for k in chord[:-1])
+        using = f" using {{{held}}}" if held else ""
+        self._run_applescript(f'tell application "System Events" to {press}{using}')
 
     def _point(self, action: str, p: Dict[str, Any]) -> ToolResult:
         query = str(p.get("query", "")).strip()
@@ -84,10 +111,13 @@ class DesktopTool(BaseTool):
         if action == "click" and RISKY.search(hit["line"]) and not RISKY.search(query):
             return ToolResult(False, f"That would hit “{hit['line']}”. Say the full label to click it.")
         target = {"point": {"x": hit["x"], "y": hit["y"]}}
+        events.emit("desktop_point", x=hit["x"], y=hit["y"], label=query)
         if action == "hover":
-            return self._done(deskdive.act({"move": {"target": target}}), f"Pointing at “{query}”.")
+            deskdive.act({"move": {"target": target}})
+            return ToolResult(True, f"Pointing at “{query}”.")
         click = {"target": target, "button": p.get("button", "left"), "count": p.get("count", 1)}
-        return self._done(deskdive.act({"click": click}), f"Clicked “{query}”.")
+        deskdive.act({"click": click})
+        return ToolResult(True, f"Clicked “{query}”.")
 
 
 registry.register(DesktopTool())

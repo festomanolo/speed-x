@@ -43,6 +43,8 @@ struct EngineResponse: Codable {
     let timeout: Double?
     // features (events and ops added with dictation / meetings / agents / updates)
     var query: String? = nil
+    var x: Double? = nil
+    var y: Double? = nil
     var hints: [String]? = nil
     var words: Int? = nil
     var today: Int? = nil
