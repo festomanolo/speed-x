@@ -65,7 +65,11 @@ class DesktopTool(BaseTool):
                 return ToolResult(True, "Typed it.")
             if action == "key":
                 chord = p["chord"]
-                return self._done(deskdive.act({"key": {"chord": chord}}), f"Pressed {'+'.join(chord)}.")
+                if needs_ok(chord):
+                    self._press_confirmed(chord)
+                else:
+                    deskdive.act({"key": {"chord": chord}})
+                return ToolResult(True, f"Pressed {'+'.join(chord)}.")
             if action == "scroll":
                 move = {"target": {"point": {"x": 0.5, "y": 0.5}}, "delta": p["delta"]}
                 return self._done(deskdive.act({"scroll": move}), "Scrolled.")
