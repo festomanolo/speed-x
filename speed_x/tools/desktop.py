@@ -59,11 +59,16 @@ def find_on_screen(jpeg: bytes, phrase: str) -> List[Dict[str, Any]]:
 class DesktopTool(BaseTool):
     name = "desktop"
     description = "Click on-screen text, type, press keys and scroll."
-    supported_actions = ["click", "hover", "type", "key", "scroll"]
+    supported_actions = ["click", "hover", "type", "key", "scroll", "task"]
 
     def execute(self, action: str, params: Optional[Dict[str, Any]] = None) -> ToolResult:
         p = params or {}
         try:
+            if action == "task":
+                problem = desk_agent.start(str(p.get("task", "")))
+                if problem:
+                    return ToolResult(False, problem)
+                return ToolResult(True, "On it. Progress is below; move the mouse or press Stop to end it.")
             if action in ("click", "hover"):
                 return self._point(action, p)
             if action in ("type", "key"):
