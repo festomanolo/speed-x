@@ -121,6 +121,11 @@ ACTION_LABELS = {
     ("ui", "wake_on"): "Wake word on",
     ("ui", "wake_off"): "Wake word off",
     ("ui", "permissions"): "Permissions",
+    ("desktop", "click"): "Click",
+    ("desktop", "hover"): "Point at",
+    ("desktop", "type"): "Type",
+    ("desktop", "key"): "Press",
+    ("desktop", "scroll"): "Scroll",
 }
 
 
