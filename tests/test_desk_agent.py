@@ -74,7 +74,7 @@ class AgentTests(unittest.TestCase):
         desk.act.assert_not_called()
 
     def test_moving_the_mouse_stops_it(self):
-        desk, shown = self.run_task([click(1, 1)], pointers=[(0, 0), (500, 500)])
+        desk, shown = self.run_task([click(1, 1)], pointers=[(0, 0), (0, 0), (0, 0), (500, 500)])
         desk.act.assert_not_called()
         self.assertIn("moved the mouse", shown[-1][1])
 
