@@ -78,11 +78,18 @@ class DesktopTool(BaseTool):
         except (DeskDiveError, AppleScriptError, OSError, subprocess.TimeoutExpired) as error:
             return ToolResult(False, str(error))
 
-    @staticmethod
-    def _done(status: str, message: str) -> ToolResult:
-        if status == "reviewing":
-            return ToolResult(True, "DeskDive is waiting for you to click Confirm on screen.")
-        return ToolResult(True, message)
+    def _focus_front_app(self):
+        """A typed command leaves Speed-X's text field focused; keys belong to the app behind."""
+        app = context_engine.front_app_hint
+        if app:
+            self._run_applescript(f'tell application "{escape(app)}" to activate')
+
+    def _press_confirmed(self, chord: List[str]):
+        key = chord[-1]
+        press = f"key code {KEY_CODES[key]}" if key in KEY_CODES else f'keystroke "{escape(key)}"'
+        held = ", ".join(MODIFIERS[k] for k in chord[:-1])
+        using = f" using {{{held}}}" if held else ""
+        self._run_applescript(f'tell application "System Events" to {press}{using}')
 
     def _point(self, action: str, p: Dict[str, Any]) -> ToolResult:
         query = str(p.get("query", "")).strip()
