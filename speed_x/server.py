@@ -124,6 +124,12 @@ class Engine:
 
     def run(self, rid, command: str, confirmed: bool = False) -> Dict[str, Any]:
         spoken = command.strip().lower().strip(".!? ")
+        if desk_agent.active and spoken in CANCEL_WORDS:
+            desk_agent.stop()
+            return self.cancel(rid)
+        if desk_agent.waiting and spoken in CONFIRM_WORDS:
+            desk_agent.answer(True)
+            return {"id": rid, "success": True, "message": "Continuing.", "steps": []}
         if self.pending and spoken in CONFIRM_WORDS:
             return self.confirm(rid)
         if self.pending and spoken in CANCEL_WORDS:
