@@ -214,6 +214,16 @@ class Engine:
             return self.confirm(rid)
         if op == "cancel":
             return self.cancel(rid)
+        if op == "desk_reply":
+            desk_agent.answer(bool(req.get("allow")))
+            return {"id": rid, "success": True}
+        if op == "desk_stop":
+            desk_agent.stop()
+            return {"id": rid, "success": True}
+        if op == "desk_zone":
+            rect = req.get("rect") or []
+            desk_agent.zone = [float(v) for v in rect] if len(rect) == 4 else None
+            return {"id": rid, "success": True}
         if op == "preview":
             return self.preview(rid, str(req.get("cmd", "")))
         if op == "status":
