@@ -1,9 +1,9 @@
 """Warm client for the DeskDive desktop engine (https://github.com/lymvista/DeskDive).
 
-Speed-X keeps one `deskdive mcp` process alive and talks MCP (JSON-RPC, one object per
-line) to it for screen capture and mouse/keyboard input. DeskDive keeps its own safety
-rules: touching the mouse or keyboard stops it, and risky keys wait for an on-screen
-Confirm. Build the binary with scripts/build_deskdive.sh.
+Speed-X keeps one `deskdive mcp --headless` process alive and talks MCP (JSON-RPC, one
+object per line) to it for screen capture and mouse/keyboard input. DeskDive's own HUD and
+tray stay off: the Speed-X app shows what happens and asks for confirmation. Touching the
+mouse or keyboard still stops an action. Build the binary with scripts/build_deskdive.sh.
 """
 
 import atexit
