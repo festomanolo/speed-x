@@ -303,6 +303,11 @@ final class AppModel {
         }
     }
 
+    func answerDesk(_ allow: Bool) {
+        NotificationCenter.default.post(name: .speedXReleaseKeyboard, object: nil)
+        EngineClient.shared.deskReply(allow)
+    }
+
     func confirmPending() {
         phase = .thinking
         EngineClient.shared.confirm { [weak self] resp in self?.receive(resp, command: self?.transcript ?? "") }
