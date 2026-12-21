@@ -61,6 +61,9 @@ class CloudLLM:
             self._key = key
         return self._client
 
+    def request_options(self, model: str) -> Dict[str, Any]:
+        """The model arguments for whichever service the current key belongs to."""
+
     def available(self) -> bool:
         if self._get_client() is None:
             return False
