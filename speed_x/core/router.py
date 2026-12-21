@@ -121,6 +121,11 @@ ACTION_LABELS = {
     ("ui", "wake_on"): "Wake word on",
     ("ui", "wake_off"): "Wake word off",
     ("ui", "permissions"): "Permissions",
+    ("desktop", "click"): "Click",
+    ("desktop", "hover"): "Point at",
+    ("desktop", "type"): "Type",
+    ("desktop", "key"): "Press",
+    ("desktop", "scroll"): "Scroll",
 }
 
 
@@ -148,6 +153,10 @@ def describe(decision: IntentDecision) -> str:
         detail = p["workspace"]
     elif decision.action == "remind":
         detail = p.get("text", "")
+    elif "chord" in p:
+        detail = "+".join(p["chord"])
+    elif decision.domain == "desktop" and "text" in p:
+        detail = f"“{p['text']}”"
     elif "site" in p:
         detail = p["site"]
     elif "mode" in p:

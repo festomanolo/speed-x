@@ -5,6 +5,7 @@ never get mistaken for app/music commands. Returns typed decisions, or None."""
 import re
 from typing import List, Optional
 
+from ..tools.desktop import RISKY
 from .brain import IntentDecision
 from .routines import parse_routine
 from .skills import parse_teaching
@@ -14,10 +15,68 @@ def _d(domain: str, act: str, said: str, **params) -> List[IntentDecision]:
     return [IntentDecision(domain, act, params, 0.97, False, "meta", said)]
 
 
+ORDINALS = {"first": 1, "1st": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3, "last": -1}
+KEYS = {
+    "enter": "Enter", "return": "Return", "escape": "Escape", "esc": "Escape", "tab": "Tab",
+    "space": "space", "backspace": "BackSpace", "delete": "Delete", "up": "Up", "down": "Down",
+    "left": "Left", "right": "Right", "home": "Home", "end": "End",
+    "command": "cmd", "cmd": "cmd", "control": "ctrl", "ctrl": "ctrl", "option": "alt",
+    "alt": "alt", "shift": "shift",
+}
+
+
+def _desktop(t: str) -> Optional[List[IntentDecision]]:
+    """Mouse and keyboard commands (tools/desktop.py, powered by DeskDive)."""
+    said = t.rstrip(".!? ")
+    m = re.fullmatch(
+        r"(double[- ]?click|right[- ]?click|click|tap|bofya|bonyeza|hover over|hover on)\s+(?:on\s+)?(.+)",
+        said,
+        re.I,
+    )
+    if m:
+        verb, target = m[1].lower(), m[2]
+        params = {}
+        nth = re.match(r"(?:the )?(first|1st|second|2nd|third|3rd|last)\s+(.+)", target, re.I)
+        if nth:
+            params["nth"], target = ORDINALS[nth[1].lower()], nth[2]
+        target = re.sub(r"^the\s+", "", target, flags=re.I)
+        target = re.sub(r"\s+(?:button|link|tab|icon|option)$", "", target, flags=re.I)
+        params["query"] = target.strip(" \"'“”")
+        if verb.startswith("hover"):
+            return _d("desktop", "hover", t, **params)
+        if verb.startswith("double"):
+            params["count"] = 2
+        if verb.startswith("right"):
+            params["button"] = "right"
+        risky = bool(RISKY.search(params["query"]))
+        return [IntentDecision("desktop", "click", params, 0.97, risky, "meta", t)]
+    m = re.fullmatch(r"type(?: out)?\s+(.+)", t, re.I)
+    if m:
+        return _d("desktop", "type", t, text=m[1].strip("\"“”"))
+    m = re.fullmatch(r"(?:press|hit)\s+(?:the )?(.+?)(?: key)?", said, re.I)
+    if m:
+        words = [w for w in re.split(r"[\s+-]+", m[1].lower()) if w not in ("and", "arrow")]
+        # Only real key names, so "press play" stays a music command.
+        mods = {"cmd", "ctrl", "alt", "shift"}
+        if words and all(w in KEYS for w in words[:-1]) and (words[-1] in KEYS or len(words[-1]) == 1):
+            chord = [KEYS.get(w, w) for w in words]
+            if all(k in mods for k in chord[:-1]) and chord[-1] not in mods:
+                return _d("desktop", "key", t, chord=chord)
+    m = re.fullmatch(r"scroll\s+(up|down)(\s+(?:a lot|more))?", said, re.I)
+    if m:
+        step = 15 if m[2] else 5
+        return _d("desktop", "scroll", t, delta=step if m[1].lower() == "down" else -step)
+    return None
+
+
 def match(text: str) -> Optional[List[IntentDecision]]:
     t = re.sub(r"\s+", " ", text.strip())
     t = re.sub(r"^(?:hey |ok |okay )?(?:speed ?x|speedx)[,:]?\s+", "", t, flags=re.I)
     low = t.lower().rstrip(".!? ")
+
+    desktop = _desktop(t)
+    if desktop:
+        return desktop
 
     # --- shortcuts the user teaches -------------------------------------------------------
     teach = parse_teaching(t)
