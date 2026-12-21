@@ -187,6 +187,7 @@ class DeskAgent:
         if app:
             run_applescript(f'tell application "{escape(app)}" to activate')
         client = cloud_llm._get_client().with_options(timeout=90)
+        self._settle()  # the user may still be moving it from starting the task
         screen, size = self._screen()
         messages: List[Dict[str, Any]] = [
             {"role": "user", "content": [{"type": "text", "text": f"Task: {self.task}"}, *screen]}
