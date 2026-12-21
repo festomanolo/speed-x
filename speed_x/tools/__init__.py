@@ -32,6 +32,7 @@ __all__ = [
     "AppTool",
     "MusicTool",
     "ClipboardTool",
+    "DesktopTool",
     "FileTool",
     "WorkspaceTool",
     "ScreenTool",
