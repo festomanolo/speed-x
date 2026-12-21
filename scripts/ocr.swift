@@ -25,7 +25,7 @@ guard let image = NSImage(contentsOfFile: imagePath),
 
 let request = VNRecognizeTextRequest()
 // Clicking has to feel instant: on Intel Macs `.accurate` takes about a minute per screen,
-request.recognitionLevel = .accurate
+// `.fast` on the CPU under a second.
 request.usesLanguageCorrection = true
 
 let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
