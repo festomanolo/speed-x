@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional
 
 from ..core import events
 from ..core.context import context_engine
+from ..core.desk_agent import desk_agent
 from ..core.deskdive import DeskDiveError, deskdive
 from ..core.osa import AppleScriptError, escape
 from .base import BaseTool, ToolResult, registry
