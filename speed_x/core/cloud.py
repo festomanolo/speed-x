@@ -32,6 +32,9 @@ def _api_key() -> Optional[str]:
     return key or None
 
 
+OPENROUTER_URL = "https://openrouter.ai/api"  # the SDK appends /v1/messages
+
+
 class CloudLLM:
     kind = "cloud"
 
