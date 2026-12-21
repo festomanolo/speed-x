@@ -24,10 +24,24 @@ guard let image = NSImage(contentsOfFile: imagePath),
 }
 
 let request = VNRecognizeTextRequest()
-request.recognitionLevel = .accurate
-request.usesLanguageCorrection = true
+// Clicking has to feel instant: on Intel Macs `.accurate` takes about a minute per screen,
+// `.fast` on the CPU under a second.
+request.recognitionLevel = phrase == nil ? .accurate : .fast
+request.usesLanguageCorrection = phrase == nil
+request.usesCPUOnly = phrase != nil
 
-let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
+// `.fast` misreads menu-sized text at 1x; doubling the pixels fixes most of it.
+var target = cgImage
+if phrase != nil, cgImage.width <= 2560,
+   let ctx = CGContext(data: nil, width: cgImage.width * 2, height: cgImage.height * 2, bitsPerComponent: 8,
+                       bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+                       bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) {
+    ctx.interpolationQuality = .high
+    ctx.draw(cgImage, in: CGRect(x: 0, y: 0, width: ctx.width, height: ctx.height))
+    target = ctx.makeImage() ?? cgImage
+}
+
+let handler = VNImageRequestHandler(cgImage: target, options: [:])
 do {
     try handler.perform([request])
 } catch {
