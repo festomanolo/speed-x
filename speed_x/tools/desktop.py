@@ -75,7 +75,7 @@ class DesktopTool(BaseTool):
                 deskdive.act({"scroll": move})
                 return ToolResult(True, "Scrolled.")
             return ToolResult(False, f"Unknown desktop action '{action}'.")
-        except (DeskDiveError, OSError, subprocess.TimeoutExpired) as error:
+        except (DeskDiveError, AppleScriptError, OSError, subprocess.TimeoutExpired) as error:
             return ToolResult(False, str(error))
 
     @staticmethod
