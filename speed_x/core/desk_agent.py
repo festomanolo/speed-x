@@ -160,6 +160,12 @@ class DeskAgent:
         last = pointer()
         for _ in range(10):
             self._stop.wait(0.5)
+            now = pointer()
+            if not now or not last or math.dist(now, last) < 3:
+                break
+            last = now
+        self._check()  # Stop pressed while waiting must not let the next action through
+
     def _screen(self) -> Tuple[List[Dict[str, Any]], Tuple[int, int]]:
         jpeg, size = deskdive.observe(SCREEN)
         self._rest = pointer()
