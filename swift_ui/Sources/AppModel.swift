@@ -373,6 +373,8 @@ final class AppModel {
                 ScreenGuide.shared.show(query: event.query ?? "", in: self.lastExternalApp) { [weak self] problem in
                     if let problem { self?.errorMessage = problem }
                 }
+            case "desktop_point":
+                if let x = event.x, let y = event.y { ScreenGuide.shared.point(x: x, y: y, label: event.label ?? "") }
             case "agent_update":
                 AgentCenter.shared.update(event)
             case "meeting_state":
