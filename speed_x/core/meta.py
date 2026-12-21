@@ -20,6 +20,13 @@ def _desktop(t: str) -> Optional[List[IntentDecision]]:
     """Mouse and keyboard commands (tools/desktop.py, powered by DeskDive)."""
     said = t.rstrip(".!? ")
     m = re.fullmatch(
+        r"(?:do this|do the task|take over(?: and)?|on (?:my |the )?screen|desk ?dive|fanya hivi)[,:]?\s+(.+)",
+        said,
+        re.I,
+    )
+    if m:
+        return _d("desktop", "task", t, task=m[1].strip())
+    m = re.fullmatch(
         r"(double[- ]?click|right[- ]?click|click|tap|bofya|bonyeza|hover over|hover on)\s+(?:on\s+)?(.+)",
         said,
         re.I,
