@@ -258,7 +258,7 @@ class DeskAgent:
         if not answered or not self._allowed:
             raise Halt(f"Stopped before: {what}")
         self._show("running", what)
-        time.sleep(0.4)  # let the panel give the keyboard back
+        self._settle()  # the hand that clicked Allow; also lets the panel release the keyboard
         self._rest = pointer()  # clicking Allow moved the mouse
 
     def _guard_takeover(self):
