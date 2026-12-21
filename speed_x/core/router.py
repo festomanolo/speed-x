@@ -153,6 +153,10 @@ def describe(decision: IntentDecision) -> str:
         detail = p["workspace"]
     elif decision.action == "remind":
         detail = p.get("text", "")
+    elif "chord" in p:
+        detail = "+".join(p["chord"])
+    elif decision.domain == "desktop" and "text" in p:
+        detail = f"“{p['text']}”"
     elif "site" in p:
         detail = p["site"]
     elif "mode" in p:
