@@ -214,6 +214,68 @@ struct AssistantCard: View {
     }
 }
 
+// MARK: - Screen task
+
+struct DeskTaskView: View {
+    @Bindable var model: AppModel
+    let task: DeskTask
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: 8) {
+                Image(systemName: symbol).foregroundStyle(tint)
+                Text(task.title).font(.system(size: 13, weight: .semibold)).lineLimit(2)
+                Spacer(minLength: 0)
+                if !task.isActive {
+                    IconButton(symbol: "xmark", help: "Dismiss") { model.desk = nil }
+                }
+            }
+            ForEach(Array(task.steps.suffix(4).enumerated()), id: \.offset) { _, step in
+                Text(step).font(.system(size: 11.5)).foregroundStyle(.secondary).lineLimit(1)
+            }
+            if task.status == "confirming" {
+                Text("\(task.detail)?").font(.system(size: 13.5, weight: .medium))
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 8) {
+                    Button("Stop") { EngineClient.shared.deskStop() }.buttonStyle(.glass)
+                    Button("Allow") { model.answerDesk(true) }.buttonStyle(.glassProminent).tint(.red)
+                    Spacer()
+                    Text("or say “yes”").font(.system(size: 11)).foregroundStyle(.secondary)
+                }
+            } else if task.status == "running" {
+                Button { EngineClient.shared.deskStop() } label: {
+                    Label("Stop", systemImage: "stop.fill").font(.system(size: 12, weight: .semibold))
+                }
+                .buttonStyle(.glass)
+            } else {
+                Text(task.detail).font(.system(size: 13)).textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.primary.opacity(0.055), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    private var symbol: String {
+        switch task.status {
+        case "confirming": return "hand.raised.fill"
+        case "done": return "checkmark.circle.fill"
+        case "stopped": return "stop.circle.fill"
+        case "failed": return "exclamationmark.triangle.fill"
+        default: return "cursorarrow.motionlines"
+        }
+    }
+
+    private var tint: Color {
+        switch task.status {
+        case "confirming", "failed": return .red
+        case "done": return .green
+        default: return Module.assistant.tint
+        }
+    }
+}
+
 // MARK: - Mic button
 
 struct MicButton: View {
