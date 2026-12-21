@@ -36,8 +36,6 @@ from .core.osa import AppleScriptError, set_remote_runner, warm_up
 from .core.router import CommandRouter, describe
 from .core.routines import Scheduler, routines
 from .core.updater import check as check_update
-from .core.osa import AppleScriptError, set_remote_runner, warm_up
-from .core.router import CommandRouter, describe
 
 _write_lock = threading.Lock()
 _out = sys.stdout
