@@ -24,6 +24,10 @@ class DeskDiveError(RuntimeError):
     pass
 
 
+class DeskDiveStopped(DeskDiveError):
+    """The user took over (mouse, keyboard or double Escape)."""
+
+
 def binary() -> Optional[str]:
     override = os.environ.get("SPEEDX_DESKDIVE")
     if override:
