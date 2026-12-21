@@ -113,7 +113,8 @@ class DesktopTool(BaseTool):
         target = {"point": {"x": hit["x"], "y": hit["y"]}}
         events.emit("desktop_point", x=hit["x"], y=hit["y"], label=query)
         if action == "hover":
-            return self._done(deskdive.act({"move": {"target": target}}), f"Pointing at “{query}”.")
+            deskdive.act({"move": {"target": target}})
+            return ToolResult(True, f"Pointing at “{query}”.")
         click = {"target": target, "button": p.get("button", "left"), "count": p.get("count", 1)}
         return self._done(deskdive.act({"click": click}), f"Clicked “{query}”.")
 
