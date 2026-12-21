@@ -10,7 +10,6 @@ import ctypes.util
 import math
 import os
 import threading
-import time
 from typing import Any, Dict, List, Optional, Tuple
 
 from . import events
