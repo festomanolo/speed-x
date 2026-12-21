@@ -1,6 +1,7 @@
 """Optional cloud brain (Claude) for fast, accurate answers when you're online.
 
-Off unless an Anthropic API key is configured, either as ANTHROPIC_API_KEY or in
+Off unless an Anthropic or OpenRouter (sk-or-…) key is configured, either as
+ANTHROPIC_API_KEY or in
 ~/.config/speed_x/anthropic_api_key (the file works for the menu-bar app, which
 doesn't inherit your shell environment). Set SPEEDX_CLOUD=0 to force local-only.
 
