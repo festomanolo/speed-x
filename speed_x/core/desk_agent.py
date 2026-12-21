@@ -10,7 +10,6 @@ import ctypes.util
 import math
 import os
 import threading
-import time
 from typing import Any, Dict, List, Optional, Tuple
 
 from . import events
@@ -156,8 +155,22 @@ class DeskAgent:
         if self._stop.is_set():
             raise Halt("Stopped.")
 
+    def _settle(self):
+        """Wait (up to 5 s) for the mouse to rest: DeskDive stops if it moves mid-capture."""
+        last = pointer()
+        for _ in range(10):
+            self._stop.wait(0.5)
+            now = pointer()
+            if not now or not last or math.dist(now, last) < 3:
+                break
+            last = now
+        self._check()  # Stop pressed while waiting must not let the next action through
+
     def _screen(self) -> Tuple[List[Dict[str, Any]], Tuple[int, int]]:
-        jpeg, size = deskdive.observe(SCREEN)
+        try:
+            jpeg, size = deskdive.observe(SCREEN)
+        except DeskDiveStopped as error:
+            raise Halt(str(error)) from error
         self._rest = pointer()
         image = {
             "type": "image",
@@ -174,6 +187,7 @@ class DeskAgent:
         if app:
             run_applescript(f'tell application "{escape(app)}" to activate')
         client = cloud_llm._get_client().with_options(timeout=90)
+        self._settle()  # the user may still be moving it from starting the task
         screen, size = self._screen()
         messages: List[Dict[str, Any]] = [
             {"role": "user", "content": [{"type": "text", "text": f"Task: {self.task}"}, *screen]}
@@ -244,7 +258,7 @@ class DeskAgent:
         if not answered or not self._allowed:
             raise Halt(f"Stopped before: {what}")
         self._show("running", what)
-        time.sleep(0.4)  # let the panel give the keyboard back
+        self._settle()  # the hand that clicked Allow; also lets the panel release the keyboard
         self._rest = pointer()  # clicking Allow moved the mouse
 
     def _guard_takeover(self):

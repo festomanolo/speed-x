@@ -5,12 +5,11 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 from ..tools.base import ToolResult, registry
-from . import events
-from .cloud import cloud_llm
+from . import events, meta
 from .brain import IntentDecision, LayaBrain
+from .cloud import cloud_llm
 from .guardrails import guardrails
 from .memory import memory
-from . import meta
 from .skills import skills
 
 

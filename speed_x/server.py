@@ -32,10 +32,10 @@ from .core.agents import Agent
 from .core.context import context_engine
 from .core.desk_agent import desk_agent
 from .core.meeting import meetings
-from .core.routines import Scheduler, routines
-from .core.updater import check as check_update
 from .core.osa import AppleScriptError, set_remote_runner, warm_up
 from .core.router import CommandRouter, describe
+from .core.routines import Scheduler, routines
+from .core.updater import check as check_update
 
 _write_lock = threading.Lock()
 _out = sys.stdout
