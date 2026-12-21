@@ -98,7 +98,7 @@ class DeskDive:
                 # Only DeskDive's own HUD can resume a session, so the next spoken
                 # command starts a fresh one.
                 self.close()
-                raise DeskDiveError("Stopped because you used the mouse or keyboard. Say it again.")
+                raise DeskDiveStopped("Stopped because you used the mouse or keyboard. Say it again.")
             raise DeskDiveError(reply["error"].get("message", "DeskDive refused the request."))
         return reply["result"]
 
