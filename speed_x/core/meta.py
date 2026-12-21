@@ -74,6 +74,10 @@ def match(text: str) -> Optional[List[IntentDecision]]:
     t = re.sub(r"^(?:hey |ok |okay )?(?:speed ?x|speedx)[,:]?\s+", "", t, flags=re.I)
     low = t.lower().rstrip(".!? ")
 
+    desktop = _desktop(t)
+    if desktop:
+        return desktop
+
     # --- shortcuts the user teaches -------------------------------------------------------
     teach = parse_teaching(t)
     if teach:
