@@ -5,7 +5,8 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 from ..tools.base import ToolResult, registry
-from . import events
+from . import events, meta
+from .brain import IntentDecision, LayaBrain
 from .cloud import cloud_llm
 from .brain import IntentDecision, LayaBrain
 from .guardrails import guardrails
