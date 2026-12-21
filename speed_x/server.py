@@ -30,6 +30,7 @@ from .core import ai, events
 from .core import dictation as dictation_mod
 from .core.agents import Agent
 from .core.context import context_engine
+from .core.desk_agent import desk_agent
 from .core.meeting import meetings
 from .core.routines import Scheduler, routines
 from .core.updater import check as check_update
