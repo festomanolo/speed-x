@@ -32,6 +32,7 @@ request.usesCPUOnly = phrase != nil
 
 // `.fast` misreads menu-sized text at 1x; doubling the pixels fixes most of it.
 var target = cgImage
+if phrase != nil, cgImage.width <= 2560,
 let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
 do {
     try handler.perform([request])
