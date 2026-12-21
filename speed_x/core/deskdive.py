@@ -89,6 +89,12 @@ class DeskDive:
             self.close()
             raise DeskDiveError("DeskDive did not respond.") from error
         if "error" in reply:
+            state = (reply["error"].get("data") or {}).get("state")
+            if state in ("paused", "terminated"):
+                # Only DeskDive's own HUD can resume a session, so the next spoken
+                # command starts a fresh one.
+                self.close()
+                raise DeskDiveError("Stopped because you used the mouse or keyboard. Say it again.")
             raise DeskDiveError(reply["error"].get("message", "DeskDive refused the request."))
         return reply["result"]
 
