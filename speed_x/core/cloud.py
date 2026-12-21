@@ -10,6 +10,7 @@ decided locally by the rule engine and never leave the Mac.
 """
 
 import os
+import re
 import time
 from collections import deque
 from typing import Any, Deque, Dict, List, Optional
