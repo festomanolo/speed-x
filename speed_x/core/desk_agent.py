@@ -155,6 +155,11 @@ class DeskAgent:
         if self._stop.is_set():
             raise Halt("Stopped.")
 
+    def _settle(self):
+        """Wait (up to 5 s) for the mouse to rest: DeskDive stops if it moves mid-capture."""
+        last = pointer()
+        for _ in range(10):
+            self._stop.wait(0.5)
     def _screen(self) -> Tuple[List[Dict[str, Any]], Tuple[int, int]]:
         jpeg, size = deskdive.observe(SCREEN)
         self._rest = pointer()
