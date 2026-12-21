@@ -99,7 +99,7 @@ class CloudLLM:
         started = time.perf_counter()
         try:
             response = client.beta.messages.create(
-                model=self.model,
+                **self.request_options(self.model),
                 max_tokens=2000,
                 system=SYSTEM_PROMPT + "\n\nReply with the action lines only, no explanation.",
                 messages=list(self.history) + [{"role": "user", "content": user + " ->"}],
