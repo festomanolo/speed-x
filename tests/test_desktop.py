@@ -56,6 +56,17 @@ class ClickTests(unittest.TestCase):
             self.assertFalse(result.success)
             engine.act.assert_not_called()
 
+    def test_risky_keys_skip_deskdive_review_but_ask_first(self):
+        self.assertTrue(plan("press enter").requires_confirmation)
+        self.assertTrue(plan("press command q").requires_confirmation)
+        self.assertFalse(plan("press tab").requires_confirmation)
+        with mock.patch.object(desktop, "deskdive") as engine, mock.patch.object(
+            desktop.DesktopTool, "_run_applescript"
+        ) as script, mock.patch.object(desktop.context_engine, "front_app_hint", None):
+            desktop.DesktopTool().execute("key", {"chord": ["cmd", "q"]})
+        engine.act.assert_not_called()
+        self.assertIn('keystroke "q" using {command down}', script.call_args[0][0])
+
 
 if __name__ == "__main__":
     unittest.main()
