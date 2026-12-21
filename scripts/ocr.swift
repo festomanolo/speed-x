@@ -2,8 +2,16 @@ import Cocoa
 import Foundation
 import Vision
 
-guard CommandLine.arguments.count > 1 else {
-    fputs("Usage: laya-ocr <image_path>\n", stderr)
+// laya-ocr <image>                 -> recognised text, one line per row
+// laya-ocr <image> --find <phrase> -> JSON: every whole-word hit, centre as 0...1 from top-left
+var args = Array(CommandLine.arguments.dropFirst())
+var phrase: String?
+if let i = args.firstIndex(of: "--find"), i + 1 < args.count {
+    phrase = args[i + 1]
+    args.removeSubrange(i...(i + 1))
+}
+guard let imagePath = args.first else {
+    fputs("Usage: laya-ocr <image_path> [--find <phrase>]\n", stderr)
     exit(1)
 }
 
