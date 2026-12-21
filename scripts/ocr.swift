@@ -34,3 +34,27 @@ do {
     fputs("Failed to perform OCR: \(error)\n", stderr)
     exit(3)
 }
+
+let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first }
+
+guard let phrase else {
+    print(lines.map(\.string).joined(separator: "\n"))
+    exit(0)
+}
+
+let pattern = "(?<![\\p{L}\\p{N}])" + NSRegularExpression.escapedPattern(for: phrase) + "(?![\\p{L}\\p{N}])"
+var hits: [[String: Any]] = []
+for candidate in lines {
+    let text = candidate.string
+    var from = text.startIndex
+    while let range = text.range(of: pattern, options: [.regularExpression, .caseInsensitive], range: from..<text.endIndex) {
+        if let box = try? candidate.boundingBox(for: range) {
+            // Vision's origin is bottom-left.
+            let r = box.boundingBox
+            hits.append(["line": text, "x": r.midX, "y": 1 - r.midY])
+        }
+        from = range.upperBound
+    }
+}
+let data = try JSONSerialization.data(withJSONObject: hits)
+print(String(data: data, encoding: .utf8)!)
