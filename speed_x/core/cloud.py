@@ -54,7 +54,10 @@ class CloudLLM:
             import anthropic
 
             # Voice UX: fail over to the local model quickly rather than hang.
-            self._client = anthropic.Anthropic(api_key=key, timeout=25.0, max_retries=1)
+            auth = {"api_key": key}
+            if key.startswith("sk-or-"):
+                auth = {"auth_token": key, "base_url": OPENROUTER_URL}
+            self._client = anthropic.Anthropic(timeout=25.0, max_retries=1, **auth)
             self._key = key
         return self._client
 
