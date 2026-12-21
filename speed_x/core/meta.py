@@ -61,7 +61,7 @@ def _desktop(t: str) -> Optional[List[IntentDecision]]:
         if words and all(w in KEYS for w in words[:-1]) and (words[-1] in KEYS or len(words[-1]) == 1):
             chord = [KEYS.get(w, w) for w in words]
             if all(k in mods for k in chord[:-1]) and chord[-1] not in mods:
-                return _d("desktop", "key", t, chord=chord)
+                return [IntentDecision("desktop", "key", {"chord": chord}, 0.97, needs_ok(chord), "meta", t)]
     m = re.fullmatch(r"scroll\s+(up|down)(\s+(?:a lot|more))?", said, re.I)
     if m:
         step = 15 if m[2] else 5
