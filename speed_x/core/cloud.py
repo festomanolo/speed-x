@@ -63,6 +63,9 @@ class CloudLLM:
 
     def request_options(self, model: str) -> Dict[str, Any]:
         """The model arguments for whichever service the current key belongs to."""
+        if (self._key or "").startswith("sk-or-"):
+            # OpenRouter writes claude-opus-5-5 as anthropic/claude-opus-5.5, and has no
+            # "default" fallback.
 
     def available(self) -> bool:
         if self._get_client() is None:
