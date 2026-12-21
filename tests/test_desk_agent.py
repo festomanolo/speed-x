@@ -64,6 +64,11 @@ class AgentTests(unittest.TestCase):
                 agent.stop()
             real(agent)
 
+        with mock.patch.object(module.DeskAgent, "_settle", settle):
+            desk, shown = self.run_task([click(1, 1, risky=True), DONE], allow=True)
+        desk.act.assert_not_called()
+        self.assertEqual(shown[-1], ("stopped", "Stopped."))
+
     def test_never_clicks_the_panel(self):
         desk, _ = self.run_task([click(900, 100), DONE], zone=[0.7, 0.0, 1.0, 1.0])
         desk.act.assert_not_called()
