@@ -5,7 +5,7 @@ never get mistaken for app/music commands. Returns typed decisions, or None."""
 import re
 from typing import List, Optional
 
-from ..tools.desktop import RISKY, needs_ok
+from ..tools.desktop import KEYS_BY_NAME, RISKY, needs_ok
 from .brain import IntentDecision
 from .routines import parse_routine
 from .skills import parse_teaching
