@@ -70,7 +70,12 @@ struct AssistantCard: View {
                 }
             }
 
-            if let resp = model.response, !isLive {
+            if let task = model.desk {
+                DeskTaskView(model: model, task: task)
+                    .transition(.opacity)
+            }
+
+            if let resp = model.response, !isLive, model.desk?.isActive != true {
                 ResultView(model: model, resp: resp)
                     .transition(.opacity)
             } else if !isLive && model.inputText.isEmpty && model.errorMessage == nil {
