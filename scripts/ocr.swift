@@ -40,7 +40,8 @@ if phrase != nil, cgImage.width <= 2560,
     ctx.draw(cgImage, in: CGRect(x: 0, y: 0, width: ctx.width, height: ctx.height))
     target = ctx.makeImage() ?? cgImage
 }
-let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
+
+let handler = VNImageRequestHandler(cgImage: target, options: [:])
 do {
     try handler.perform([request])
 } catch {
