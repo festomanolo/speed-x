@@ -113,10 +113,18 @@ class DeskDive:
     def observe(self, max_size=(2560, 1600)):
         """(JPEG, (width, height)) of the whole desktop."""
         result = self.call("desktop_observe", {"max_size": list(max_size)})
+        jpeg, meta = None, {}
         for item in result.get("content", []):
             if item.get("type") == "image":
-                return base64.b64decode(item["data"])
-        raise DeskDiveError("DeskDive returned no screenshot.")
+                jpeg = base64.b64decode(item["data"])
+            elif item.get("type") == "text":
+                meta = json.loads(item["text"])
+        if not jpeg or "width" not in meta:
+            raise DeskDiveError("DeskDive returned no screenshot.")
+        return jpeg, (meta["width"], meta["height"])
+
+    def screenshot(self, max_size=(2560, 1600)) -> bytes:
+        return self.observe(max_size)[0]
 
     def act(self, action: Dict[str, Any]) -> str:
         """Run one action. Returns DeskDive's status ("executed", "reviewing", ...)."""
