@@ -111,6 +111,7 @@ class DesktopTool(BaseTool):
         if action == "click" and RISKY.search(hit["line"]) and not RISKY.search(query):
             return ToolResult(False, f"That would hit “{hit['line']}”. Say the full label to click it.")
         target = {"point": {"x": hit["x"], "y": hit["y"]}}
+        events.emit("desktop_point", x=hit["x"], y=hit["y"], label=query)
         if action == "hover":
             return self._done(deskdive.act({"move": {"target": target}}), f"Pointing at “{query}”.")
         click = {"target": target, "button": p.get("button", "left"), "count": p.get("count", 1)}
