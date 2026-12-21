@@ -24,6 +24,10 @@ class DeskDiveError(RuntimeError):
     pass
 
 
+class DeskDiveStopped(DeskDiveError):
+    """The user took over (mouse, keyboard or double Escape)."""
+
+
 def binary() -> Optional[str]:
     override = os.environ.get("SPEEDX_DESKDIVE")
     if override:
@@ -94,7 +98,7 @@ class DeskDive:
                 # Only DeskDive's own HUD can resume a session, so the next spoken
                 # command starts a fresh one.
                 self.close()
-                raise DeskDiveError("Stopped because you used the mouse or keyboard. Say it again.")
+                raise DeskDiveStopped("Stopped because you used the mouse or keyboard. Say it again.")
             raise DeskDiveError(reply["error"].get("message", "DeskDive refused the request."))
         return reply["result"]
 
@@ -106,13 +110,21 @@ class DeskDive:
                 "tools/call", {"name": tool, "arguments": arguments or {}}, timeout
             )
 
-    def screenshot(self, max_size=(2560, 1600)) -> bytes:
-        """JPEG of the whole desktop, without DeskDive's own overlay."""
+    def observe(self, max_size=(2560, 1600)):
+        """(JPEG, (width, height)) of the whole desktop."""
         result = self.call("desktop_observe", {"max_size": list(max_size)})
+        jpeg, meta = None, {}
         for item in result.get("content", []):
             if item.get("type") == "image":
-                return base64.b64decode(item["data"])
-        raise DeskDiveError("DeskDive returned no screenshot.")
+                jpeg = base64.b64decode(item["data"])
+            elif item.get("type") == "text":
+                meta = json.loads(item["text"])
+        if not jpeg or "width" not in meta:
+            raise DeskDiveError("DeskDive returned no screenshot.")
+        return jpeg, (meta["width"], meta["height"])
+
+    def screenshot(self, max_size=(2560, 1600)) -> bytes:
+        return self.observe(max_size)[0]
 
     def act(self, action: Dict[str, Any]) -> str:
         """Run one action. Returns DeskDive's status ("executed", "reviewing", ...)."""

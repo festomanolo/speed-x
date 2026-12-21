@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional
 
 from ..core import events
 from ..core.context import context_engine
+from ..core.desk_agent import desk_agent
 from ..core.deskdive import DeskDiveError, deskdive
 from ..core.osa import AppleScriptError, escape
 from .base import BaseTool, ToolResult, registry
@@ -27,6 +28,13 @@ MODIFIERS = {"cmd": "command down", "shift": "shift down", "alt": "option down",
 # DeskDive holds these keys for a review on its HUD, which is off. Speed-X confirms them
 # on its own card instead and sends them through System Events.
 KEY_CODES = {"Enter": 36, "Return": 36, "Delete": 117, "BackSpace": 51}
+KEYS_BY_NAME = {
+    "enter": "Enter", "return": "Return", "escape": "Escape", "esc": "Escape", "tab": "Tab",
+    "space": "space", "backspace": "BackSpace", "delete": "Delete", "up": "Up", "down": "Down",
+    "left": "Left", "right": "Right", "home": "Home", "end": "End",
+    "command": "cmd", "cmd": "cmd", "control": "ctrl", "ctrl": "ctrl", "option": "alt",
+    "alt": "alt", "shift": "shift",
+}
 
 
 def needs_ok(chord: List[str]) -> bool:
@@ -51,11 +59,16 @@ def find_on_screen(jpeg: bytes, phrase: str) -> List[Dict[str, Any]]:
 class DesktopTool(BaseTool):
     name = "desktop"
     description = "Click on-screen text, type, press keys and scroll."
-    supported_actions = ["click", "hover", "type", "key", "scroll"]
+    supported_actions = ["click", "hover", "type", "key", "scroll", "task"]
 
     def execute(self, action: str, params: Optional[Dict[str, Any]] = None) -> ToolResult:
         p = params or {}
         try:
+            if action == "task":
+                problem = desk_agent.start(str(p.get("task", "")))
+                if problem:
+                    return ToolResult(False, problem)
+                return ToolResult(True, "On it. Progress is below; move the mouse or press Stop to end it.")
             if action in ("click", "hover"):
                 return self._point(action, p)
             if action in ("type", "key"):

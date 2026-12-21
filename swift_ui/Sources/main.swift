@@ -25,6 +25,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         HotKeyManager.shared.registerHotKeys()
         NotificationCenter.default.addObserver(self, selector: #selector(hotKey(_:)), name: HotKeyManager.notification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(deskChanged), name: .speedXDeskChanged, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(releaseKeyboard), name: .speedXReleaseKeyboard, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(placeWindow), name: NSApplication.didChangeScreenParametersNotification, object: nil)
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(appActivated(_:)), name: NSWorkspace.didActivateApplicationNotification, object: nil)
         model.lastExternalApp = NSWorkspace.shared.frontmostApplication?.localizedName
@@ -84,6 +86,40 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let visible = screen.visibleFrame
         let size = Layout.windowSize
         window.setFrame(NSRect(x: screen.frame.maxX - size.width, y: visible.maxY - size.height, width: size.width, height: size.height), display: true)
+    }
+
+    // MARK: - Screen tasks
+
+    /// Typed keys must reach the app being worked on, not this panel's text field.
+    @objc private func releaseKeyboard() {
+        guard window.isKeyWindow else { return }
+        window.orderOut(nil)
+        window.orderFrontRegardless()
+    }
+
+    /// Tell the engine where the panel is, so the agent can never click its own buttons.
+    @objc private func deskChanged(_ note: Notification) {
+        releaseKeyboard()
+        // Once the card has finished laying out.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.sendZone() }
+        sendZone()
+    }
+
+    private func sendZone() {
+        var ids = [CGDirectDisplayID](repeating: 0, count: 16)
+        var count: UInt32 = 0
+        CGGetActiveDisplayList(16, &ids, &count)
+        let desktop = ids.prefix(Int(count)).map { CGDisplayBounds($0) }.reduce(CGRect.null) { $0.union($1) }
+        guard !desktop.isNull, let primary = NSScreen.screens.first else { return }
+        // Only the glass itself (card and notch), in top-left screen coordinates.
+        let glass = regions.values.reduce(CGRect.null) { $0.union($1) }
+        guard !glass.isNull else { return }
+        let left = window.frame.minX + glass.minX
+        let top = primary.frame.height - window.frame.maxY + glass.minY
+        EngineClient.shared.deskZone([
+            (left - desktop.minX) / desktop.width, (top - desktop.minY) / desktop.height,
+            (left + glass.width - desktop.minX) / desktop.width, (top + glass.height - desktop.minY) / desktop.height,
+        ].map(Double.init))
     }
 
     // MARK: - Pointer: click-through outside the glass, hover to peek, leave to dismiss

@@ -214,6 +214,9 @@ final class EngineClient {
         send(["op": "preview", "cmd": command], completion: completion)
     }
 
+    func deskReply(_ allow: Bool) { send(["op": "desk_reply", "allow": allow], completion: nil) }
+    func deskStop() { send(["op": "desk_stop"], completion: nil) }
+    func deskZone(_ rect: [Double]) { send(["op": "desk_zone", "rect": rect], completion: nil) }
     func confirm(completion: @escaping (EngineResponse) -> Void) { send(["op": "confirm"], completion: completion) }
     func cancel(completion: @escaping (EngineResponse) -> Void) { send(["op": "cancel"], completion: completion) }
     func setCloudKey(_ key: String, completion: @escaping (EngineResponse) -> Void) {

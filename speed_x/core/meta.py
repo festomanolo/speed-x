@@ -5,7 +5,7 @@ never get mistaken for app/music commands. Returns typed decisions, or None."""
 import re
 from typing import List, Optional
 
-from ..tools.desktop import RISKY, needs_ok
+from ..tools.desktop import KEYS_BY_NAME, RISKY, needs_ok
 from .brain import IntentDecision
 from .routines import parse_routine
 from .skills import parse_teaching
@@ -16,18 +16,16 @@ def _d(domain: str, act: str, said: str, **params) -> List[IntentDecision]:
 
 
 ORDINALS = {"first": 1, "1st": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3, "last": -1}
-KEYS = {
-    "enter": "Enter", "return": "Return", "escape": "Escape", "esc": "Escape", "tab": "Tab",
-    "space": "space", "backspace": "BackSpace", "delete": "Delete", "up": "Up", "down": "Down",
-    "left": "Left", "right": "Right", "home": "Home", "end": "End",
-    "command": "cmd", "cmd": "cmd", "control": "ctrl", "ctrl": "ctrl", "option": "alt",
-    "alt": "alt", "shift": "shift",
-}
-
-
 def _desktop(t: str) -> Optional[List[IntentDecision]]:
     """Mouse and keyboard commands (tools/desktop.py, powered by DeskDive)."""
     said = t.rstrip(".!? ")
+    m = re.fullmatch(
+        r"(?:do this|do the task|take over(?: and)?|on (?:my |the )?screen|desk ?dive|fanya hivi)[,:]?\s+(.+)",
+        said,
+        re.I,
+    )
+    if m:
+        return _d("desktop", "task", t, task=m[1].strip())
     m = re.fullmatch(
         r"(double[- ]?click|right[- ]?click|click|tap|bofya|bonyeza|hover over|hover on)\s+(?:on\s+)?(.+)",
         said,
@@ -58,8 +56,8 @@ def _desktop(t: str) -> Optional[List[IntentDecision]]:
         words = [w for w in re.split(r"[\s+-]+", m[1].lower()) if w not in ("and", "arrow")]
         # Only real key names, so "press play" stays a music command.
         mods = {"cmd", "ctrl", "alt", "shift"}
-        if words and all(w in KEYS for w in words[:-1]) and (words[-1] in KEYS or len(words[-1]) == 1):
-            chord = [KEYS.get(w, w) for w in words]
+        if words and all(w in KEYS_BY_NAME for w in words[:-1]) and (words[-1] in KEYS_BY_NAME or len(words[-1]) == 1):
+            chord = [KEYS_BY_NAME.get(w, w) for w in words]
             if all(k in mods for k in chord[:-1]) and chord[-1] not in mods:
                 return [IntentDecision("desktop", "key", {"chord": chord}, 0.97, needs_ok(chord), "meta", t)]
     m = re.fullmatch(r"scroll\s+(up|down)(\s+(?:a lot|more))?", said, re.I)

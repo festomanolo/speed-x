@@ -30,6 +30,7 @@ from .core import ai, events
 from .core import dictation as dictation_mod
 from .core.agents import Agent
 from .core.context import context_engine
+from .core.desk_agent import desk_agent
 from .core.meeting import meetings
 from .core.routines import Scheduler, routines
 from .core.updater import check as check_update
@@ -123,6 +124,12 @@ class Engine:
 
     def run(self, rid, command: str, confirmed: bool = False) -> Dict[str, Any]:
         spoken = command.strip().lower().strip(".!? ")
+        if desk_agent.active and spoken in CANCEL_WORDS:
+            desk_agent.stop()
+            return self.cancel(rid)
+        if desk_agent.waiting and spoken in CONFIRM_WORDS:
+            desk_agent.answer(True)
+            return {"id": rid, "success": True, "message": "Continuing.", "steps": []}
         if self.pending and spoken in CONFIRM_WORDS:
             return self.confirm(rid)
         if self.pending and spoken in CANCEL_WORDS:
@@ -207,6 +214,16 @@ class Engine:
             return self.confirm(rid)
         if op == "cancel":
             return self.cancel(rid)
+        if op == "desk_reply":
+            desk_agent.answer(bool(req.get("allow")))
+            return {"id": rid, "success": True}
+        if op == "desk_stop":
+            desk_agent.stop()
+            return {"id": rid, "success": True}
+        if op == "desk_zone":
+            rect = req.get("rect") or []
+            desk_agent.zone = [float(v) for v in rect] if len(rect) == 4 else None
+            return {"id": rid, "success": True}
         if op == "preview":
             return self.preview(rid, str(req.get("cmd", "")))
         if op == "status":

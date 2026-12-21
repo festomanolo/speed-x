@@ -56,6 +56,7 @@ final class AppModel {
 
     // Assistant
     var phase: AssistantPhase = .idle
+    var desk: DeskTask?
     var inputText = ""
     var transcript = ""
     var preview: [EngineStep] = []
@@ -133,6 +134,20 @@ final class AppModel {
     private func note(_ text: String, ok: Bool = true) {
         history.insert(HistoryItem(command: text, success: ok, summary: "", latencyMs: 0), at: 0)
         if history.count > 12 { history.removeLast() }
+    }
+
+    private func handleDesk(_ event: EngineResponse) {
+        let status = event.status ?? "running"
+        var task = desk?.title == event.title ? desk! : DeskTask(title: event.title ?? "")
+        let detail = event.label ?? ""
+        if status == "running", task.steps.last != detail { task.steps.append(detail) }
+        task.status = status
+        task.detail = detail
+        withAnimation(.spring(response: 0.35, dampingFraction: 1)) { desk = task }
+        if status == "confirming" { NSSound(named: "Glass")?.play() }
+        show()
+        open(.assistant, pin: true)
+        NotificationCenter.default.post(name: .speedXDeskChanged, object: status)
     }
 
     private func handleUI(_ action: String?) {
@@ -288,6 +303,11 @@ final class AppModel {
         }
     }
 
+    func answerDesk(_ allow: Bool) {
+        NotificationCenter.default.post(name: .speedXReleaseKeyboard, object: nil)
+        EngineClient.shared.deskReply(allow)
+    }
+
     func confirmPending() {
         phase = .thinking
         EngineClient.shared.confirm { [weak self] resp in self?.receive(resp, command: self?.transcript ?? "") }
@@ -373,6 +393,8 @@ final class AppModel {
                 ScreenGuide.shared.show(query: event.query ?? "", in: self.lastExternalApp) { [weak self] problem in
                     if let problem { self?.errorMessage = problem }
                 }
+            case "desk":
+                self.handleDesk(event)
             case "desktop_point":
                 if let x = event.x, let y = event.y { ScreenGuide.shared.point(x: x, y: y, label: event.label ?? "") }
             case "agent_update":
@@ -405,4 +427,18 @@ final class AppModel {
     func refreshStats() {
         snapshot = SystemStats.shared.getSnapshot()
     }
+}
+
+/// A whole task DeskDive is carrying out on screen.
+struct DeskTask: Equatable {
+    let title: String
+    var status = "running"
+    var detail = ""
+    var steps: [String] = []
+    var isActive: Bool { status == "running" || status == "confirming" }
+}
+
+extension Notification.Name {
+    static let speedXDeskChanged = Notification.Name("SpeedXDeskChanged")
+    static let speedXReleaseKeyboard = Notification.Name("SpeedXReleaseKeyboard")
 }
