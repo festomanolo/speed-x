@@ -16,15 +16,6 @@ def _d(domain: str, act: str, said: str, **params) -> List[IntentDecision]:
 
 
 ORDINALS = {"first": 1, "1st": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3, "last": -1}
-KEYS = {
-    "enter": "Enter", "return": "Return", "escape": "Escape", "esc": "Escape", "tab": "Tab",
-    "space": "space", "backspace": "BackSpace", "delete": "Delete", "up": "Up", "down": "Down",
-    "left": "Left", "right": "Right", "home": "Home", "end": "End",
-    "command": "cmd", "cmd": "cmd", "control": "ctrl", "ctrl": "ctrl", "option": "alt",
-    "alt": "alt", "shift": "shift",
-}
-
-
 def _desktop(t: str) -> Optional[List[IntentDecision]]:
     """Mouse and keyboard commands (tools/desktop.py, powered by DeskDive)."""
     said = t.rstrip(".!? ")
