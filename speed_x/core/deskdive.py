@@ -124,6 +124,7 @@ class DeskDive:
             self.close()
             raise DeskDiveError("DeskDive held that as risky, so nothing was done.")
         if result.get("isError"):
+            self.close()
             raise DeskDiveError(str(data.get("reason") or f"DeskDive {status}."))
         return status
 
