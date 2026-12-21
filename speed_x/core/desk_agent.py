@@ -203,8 +203,6 @@ class DeskAgent:
                 messages=messages,
                 output_config={"effort": "low"},
                 cache_control={"type": "ephemeral"},
-                betas=[FALLBACK_BETA],
-                fallbacks="default",
             )
             self._check()
             if response.stop_reason == "refusal":
