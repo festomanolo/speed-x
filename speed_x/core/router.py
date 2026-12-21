@@ -155,6 +155,8 @@ def describe(decision: IntentDecision) -> str:
         detail = p["workspace"]
     elif decision.action == "remind":
         detail = p.get("text", "")
+    elif "task" in p:
+        detail = f"“{p['task']}”"
     elif "chord" in p:
         detail = "+".join(p["chord"])
     elif decision.domain == "desktop" and "text" in p:
@@ -280,6 +282,8 @@ class CommandRouter:
         # 2. Nothing actionable: offer the closest known command instead of a dead end
         if len(steps) == 1 and (first.domain == "general" or first.action == "unhandled"):
             suggestion = first.alternatives[0]["suggestion"] if first.alternatives else None
+            if not suggestion and cloud_llm.available():
+                suggestion = f"do this: {prompt}"  # one tap hands it to the screen agent
             if suggestion:
                 message = f"Not sure what you meant — did you mean “{suggestion}”?"
             else:
