@@ -61,7 +61,8 @@ class DesktopTool(BaseTool):
             if action in ("type", "key"):
                 self._focus_front_app()
             if action == "type":
-                return self._done(deskdive.act({"text": p["text"]}), "Typed it.")
+                deskdive.act({"text": p["text"]})
+                return ToolResult(True, "Typed it.")
             if action == "key":
                 chord = p["chord"]
                 return self._done(deskdive.act({"key": {"chord": chord}}), f"Pressed {'+'.join(chord)}.")
