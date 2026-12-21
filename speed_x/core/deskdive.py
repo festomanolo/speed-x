@@ -119,6 +119,10 @@ class DeskDive:
         result = self.call("desktop_act", {"action": action})
         data = result.get("structuredContent") or {}
         status = data.get("status", "executed")
+        if status == "reviewing":
+            # Nothing can answer DeskDive's review without its HUD; drop the held action.
+            self.close()
+            raise DeskDiveError("DeskDive held that as risky, so nothing was done.")
         if result.get("isError"):
             raise DeskDiveError(str(data.get("reason") or f"DeskDive {status}."))
         return status
