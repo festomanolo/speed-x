@@ -58,6 +58,8 @@ class DesktopTool(BaseTool):
         try:
             if action in ("click", "hover"):
                 return self._point(action, p)
+            if action in ("type", "key"):
+                self._focus_front_app()
             if action == "type":
                 return self._done(deskdive.act({"text": p["text"]}), "Typed it.")
             if action == "key":
