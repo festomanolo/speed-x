@@ -195,7 +195,7 @@ class DeskAgent:
         for _ in range(MAX_STEPS):
             self._check()
             response = client.beta.messages.create(
-                model=MODEL,
+                **cloud_llm.request_options(MODEL),
                 max_tokens=8000,
                 system=SYSTEM,
                 tools=TOOLS,
