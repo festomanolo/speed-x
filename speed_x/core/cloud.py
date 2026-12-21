@@ -66,6 +66,10 @@ class CloudLLM:
         if (self._key or "").startswith("sk-or-"):
             # OpenRouter writes claude-opus-5-5 as anthropic/claude-opus-5.5, and has no
             # "default" fallback.
+            if "/" not in model:
+                model = "anthropic/" + re.sub(r"-(\d+)-(\d+)$", r"-\1.\2", model)
+            return {"model": model}
+        return {"model": model, "betas": [FALLBACK_BETA], "fallbacks": "default"}
 
     def available(self) -> bool:
         if self._get_client() is None:
