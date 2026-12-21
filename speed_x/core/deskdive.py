@@ -110,8 +110,8 @@ class DeskDive:
                 "tools/call", {"name": tool, "arguments": arguments or {}}, timeout
             )
 
-    def screenshot(self, max_size=(2560, 1600)) -> bytes:
-        """JPEG of the whole desktop, without DeskDive's own overlay."""
+    def observe(self, max_size=(2560, 1600)):
+        """(JPEG, (width, height)) of the whole desktop."""
         result = self.call("desktop_observe", {"max_size": list(max_size)})
         for item in result.get("content", []):
             if item.get("type") == "image":
