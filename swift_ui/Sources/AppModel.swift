@@ -393,6 +393,8 @@ final class AppModel {
                 ScreenGuide.shared.show(query: event.query ?? "", in: self.lastExternalApp) { [weak self] problem in
                     if let problem { self?.errorMessage = problem }
                 }
+            case "desk":
+                self.handleDesk(event)
             case "desktop_point":
                 if let x = event.x, let y = event.y { ScreenGuide.shared.point(x: x, y: y, label: event.label ?? "") }
             case "agent_update":
@@ -425,4 +427,18 @@ final class AppModel {
     func refreshStats() {
         snapshot = SystemStats.shared.getSnapshot()
     }
+}
+
+/// A whole task DeskDive is carrying out on screen.
+struct DeskTask: Equatable {
+    let title: String
+    var status = "running"
+    var detail = ""
+    var steps: [String] = []
+    var isActive: Bool { status == "running" || status == "confirming" }
+}
+
+extension Notification.Name {
+    static let speedXDeskChanged = Notification.Name("SpeedXDeskChanged")
+    static let speedXReleaseKeyboard = Notification.Name("SpeedXReleaseKeyboard")
 }
