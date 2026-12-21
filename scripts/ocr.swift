@@ -34,6 +34,8 @@ request.usesCPUOnly = phrase != nil
 var target = cgImage
 if phrase != nil, cgImage.width <= 2560,
    let ctx = CGContext(data: nil, width: cgImage.width * 2, height: cgImage.height * 2, bitsPerComponent: 8,
+                       bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+                       bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) {
 let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
 do {
     try handler.perform([request])
