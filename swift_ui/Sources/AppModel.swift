@@ -136,6 +136,20 @@ final class AppModel {
         if history.count > 12 { history.removeLast() }
     }
 
+    private func handleDesk(_ event: EngineResponse) {
+        let status = event.status ?? "running"
+        var task = desk?.title == event.title ? desk! : DeskTask(title: event.title ?? "")
+        let detail = event.label ?? ""
+        if status == "running", task.steps.last != detail { task.steps.append(detail) }
+        task.status = status
+        task.detail = detail
+        withAnimation(.spring(response: 0.35, dampingFraction: 1)) { desk = task }
+        if status == "confirming" { NSSound(named: "Glass")?.play() }
+        show()
+        open(.assistant, pin: true)
+        NotificationCenter.default.post(name: .speedXDeskChanged, object: status)
+    }
+
     private func handleUI(_ action: String?) {
         switch action {
         case "draw_start": PenOverlay.shared.start()
