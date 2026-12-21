@@ -15,7 +15,6 @@ guard let imagePath = args.first else {
     exit(1)
 }
 
-let imagePath = CommandLine.arguments[1]
 guard let image = NSImage(contentsOfFile: imagePath),
       let tiffData = image.tiffRepresentation,
       let bitmap = NSBitmapImageRep(data: tiffData),
