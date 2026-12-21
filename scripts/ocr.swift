@@ -37,6 +37,7 @@ if phrase != nil, cgImage.width <= 2560,
                        bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
                        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) {
     ctx.interpolationQuality = .high
+    ctx.draw(cgImage, in: CGRect(x: 0, y: 0, width: ctx.width, height: ctx.height))
 let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
 do {
     try handler.perform([request])
